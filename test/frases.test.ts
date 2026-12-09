@@ -242,7 +242,9 @@ describe("RN 623 target", () => {
     expect(fora).toContain("de julho a setembro de 2026, a operadora ficou fora da meta");
     expect(fora).toContain("plano médico-hospitalar até 2,4 reclamações por mês para cada 100 mil clientes, ou até 3");
     expect(fora).toContain("plano odontológico até 0,6");
-    expect(fora).toContain("algumas semanas depois");
+    expect(fora).toContain(
+      "A ANS publica as listas a cada trimestre, até cerca de três meses depois do fim do trimestre avaliado.",
+    );
     const dentro = fraseMetaRn623({ ...base, atingiu: true, listas: ["https://x.test/l.pdf"] });
     expect(dentro).toContain("ficou dentro da meta");
     expect(dentro).toContain("já publicou a lista oficial");
@@ -433,7 +435,7 @@ describe("sources the ANS collection keeps failing", () => {
     expect(fraseMetaRn623(m)).not.toContain("Desde");
     const falha = falhaDe(meta([{ ...rn623, desde: "2026-11-21" }, port]).falhas, "rn623");
     expect(fraseMetaRn623(m, falha)).toMatch(
-      /algumas semanas depois do fim do trimestre\. Desde 21\/11\/2026, o site não consegue baixar a página da ANS onde ficam as listas oficiais: uma lista publicada depois disso ainda não aparece aqui\.$/,
+      /até cerca de três meses depois do fim do trimestre avaliado\. Desde 21\/11\/2026, o site não consegue baixar a página da ANS onde ficam as listas oficiais: uma lista publicada depois disso ainda não aparece aqui\.$/,
     );
     // without desde: the day of the failed collection, never "Desde"
     const semDesde = fraseMetaRn623(m, falhaDe(meta([rn623]).falhas, "rn623"));

@@ -43,6 +43,14 @@ export const PRAZO_RESPOSTA_ANS = {
   fonte: ANS_CANAIS_URL,
   conferido_em: "2026-11-25",
 };
+// When the ANS publishes the RN 623 lists: RN 623/2024 art. 22 and Annex II freeze the quarter's data up to 60 days
+// after it ends and publish the lists up to 30 days after that. Shown with its link on the operator page and /sobre/.
+export const PRAZO_LISTAS_RN623 = {
+  texto: "até cerca de três meses depois do fim do trimestre avaliado",
+  fonte: "https://bvsms.saude.gov.br/bvs/saudelegis/ans/2024/res0623_19_12_2024.html",
+  rotulo: "RN 623/2024, art. 22 e Anexo II",
+  conferido_em: "2026-12-09",
+};
 export const ANS_PORTABILIDADE_URL =
   "https://www.gov.br/ans/pt-br/assuntos/contratacao-e-troca-de-plano/operadoras-em-fase-de-portabilidade-especial-e-portabilidade-extraordinaria";
 

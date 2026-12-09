@@ -6,6 +6,8 @@
 // DF is 17% for medicines (Lei 1.254/96 art. 18, II, "i"), not the general 20%; AL and SE poverty-fund surcharges
 // exclude "medicamentos de uso humano". The CMED columns use the nominal rate: tax-base reductions (CE) are not
 // reflected, so the column stays the legal ceiling. Areas of Free Trade (ALC) are not covered here.
+// MG and SP generics (12%) rechecked on 2026-12-09: MG against RICMS/MG 2023 (Decreto 48.589/2023) Anexo I, Parte 1,
+// subitem 4.4 ("Medicamento genérico, assim definido pela Lei Federal nº 6.360"), SP against RICMS/SP art. 54, XIX.
 import { ALIQUOTAS, type Aliquota } from "./remedios";
 
 export interface EstadoIcms {
@@ -117,10 +119,10 @@ export const ESTADOS: EstadoIcms[] = [
     nome: "Minas Gerais",
     aliquota: "18",
     aliquota_genericos: "12",
-    fonte: "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/leis/l6763_1975_02.html",
+    fonte: "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2023_seco/anexoi2023_2.html",
     confirmado: true,
-    conferido_em: C,
-    observacao: "Genéricos: 12%.",
+    conferido_em: "2026-12-09",
+    observacao: "Genéricos: 12% (RICMS/MG 2023, Anexo I, Parte 1, item 4, subitem 4.4).",
   },
   {
     uf: "MS",
@@ -248,10 +250,10 @@ export const ESTADOS: EstadoIcms[] = [
     nome: "São Paulo",
     aliquota: "18",
     aliquota_genericos: "12",
-    fonte: "https://legislacao.fazenda.sp.gov.br/Paginas/textoricms.aspx",
+    fonte: "https://legislacao.fazenda.sp.gov.br/Paginas/art052.aspx",
     confirmado: true,
-    conferido_em: C,
-    observacao: "Genéricos: 12%.",
+    conferido_em: "2026-12-09",
+    observacao: "Genéricos: 12% (RICMS/SP, art. 54, XIX).",
   },
   {
     uf: "TO",

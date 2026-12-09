@@ -2,9 +2,10 @@
 // About: method, sources and what is left out. The FAQ is one array rendered both as text and as FAQPage
 // JSON-LD, so the two never disagree.
 import Base from "../layouts/Base.astro";
-import { ANS_FEEDS_URL, CMED_DADOS_URL, DADOS_URL, REPOS } from "../lib/config";
+import { ANS_FEEDS_URL, CMED_DADOS_URL, DADOS_URL, PRAZO_LISTAS_RN623, REPOS } from "../lib/config";
+import { fmtDate } from "../lib/format";
 
-const faq: { q: string; a: string }[] = [
+const faq: { q: string; a: string; fonte?: { url: string; rotulo: string; conferido_em: string } }[] = [
   {
     q: "De onde vêm os números?",
     a: "Os de planos de saúde vêm da ANS (Agência Nacional de Saúde Suplementar): cadastro das operadoras, reclamações, nota de desempenho, pagamentos ao SUS e a lista de portabilidade especial. Os de remédios vêm da lista de preços máximos da CMED, no arquivo de dados abertos da ANVISA. Cada página diz a data da coleta da ANS ou a do arquivo da ANVISA que mostra. O nome oficial de cada substância vem da lista de Denominações Comuns Brasileiras da Anvisa, com licença CC BY-NC-SA 4.0, citada na página de cada substância; ela é copiada à mão a cada nova versão e pode atrasar.",
@@ -31,7 +32,12 @@ const faq: { q: string; a: string }[] = [
   },
   {
     q: "Os dados podem estar atrasados?",
-    a: "Podem. A ANS publica algumas informações semanas depois, e parou de atualizar algumas séries. Quando isso acontece, a página avisa.",
+    a: `Podem. A ANS publica as listas da meta de reclamações ${PRAZO_LISTAS_RN623.texto}, e parou de atualizar algumas séries. Quando isso acontece, a página da operadora avisa e diz quais.`,
+    fonte: {
+      url: PRAZO_LISTAS_RN623.fonte,
+      rotulo: PRAZO_LISTAS_RN623.rotulo,
+      conferido_em: PRAZO_LISTAS_RN623.conferido_em,
+    },
   },
   {
     q: "O site tem ligação com o governo ou com alguma empresa?",
@@ -102,10 +108,18 @@ const faqLd = {
 
   <section>
     <h2>Perguntas frequentes</h2>
-    {faq.map(({ q, a }) => (
+    {faq.map(({ q, a, fonte }) => (
       <>
         <h3>{q}</h3>
-        <p>{a}</p>
+        <p>
+          {a}
+          {fonte && (
+            <span class="muted">
+              {" "}
+              Prazo das listas: <a href={fonte.url}>{fonte.rotulo}</a>, conferido em {fmtDate(fonte.conferido_em)}.
+            </span>
+          )}
+        </p>
       </>
     ))}
   </section>

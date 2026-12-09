@@ -16,6 +16,7 @@ import {
   DISQUE_ANS_HORARIO,
   DISQUE_ANS_SURDOS,
   META_URL,
+  PRAZO_LISTAS_RN623,
   PRAZO_RESPOSTA_ANS,
 } from "../../lib/config";
 import { fmtClientes, fmtDate, fmtMes } from "../../lib/format";
@@ -231,6 +232,13 @@ const breadcrumb = {
                   </a>
                 </>
               ))}
+              {op.meta_rn623.listas.length === 0 && (
+                <span class="muted">
+                  {" "}
+                  Prazo das listas: <a href={PRAZO_LISTAS_RN623.fonte}>{PRAZO_LISTAS_RN623.rotulo}</a>, conferido em{" "}
+                  {fmtDate(PRAZO_LISTAS_RN623.conferido_em)}.
+                </span>
+              )}
             </p>
           )}
           {item.ancora === "nota" && <Frase frase={fraseIdss(op.idss, op.modalidade)} />}

@@ -192,7 +192,7 @@ export const DCB_REUSO = "Quem reusar estes nomes deve citar a Anvisa, sem fim c
 
 /** "Acompanhar" box on a product or substância page: the anvisa-feeds feed covers every product with the substância. */
 export const acompanharSubstancia = (substancia: string): string =>
-  `O feed avisa quando a lista mensal da CMED muda o preço máximo de algum remédio com ${substancia}, inclui uma dose e embalagem nova ou retira uma.`;
+  `O feed avisa quando a CMED publica uma lista nova que muda o preço máximo de algum remédio com ${substancia}, inclui uma dose e embalagem nova ou retira uma.`;
 
 /** Hospital, clinic, government or fractioned-sale box: the list's own marker, hospital-only use, or a size no
  * one buys for themselves (apresentacao.ts). Codes the parser cannot read are judged by the marker alone. */

@@ -1,6 +1,7 @@
 // Numbers into plain pt-BR sentences. Facts compared with peers, always with their base; never a score or
 // a risk label of our own. "Típica" in the text is the operator in the middle of its peers (the median), and
 // each `explica` says so in words. `tom` only drives styling and is never shown as words.
+import { PRAZO_LISTAS_RN623 } from "./config";
 import { contar, fmtClientes, fmtDate, fmtDec, fmtInt, fmtMes, fmtPct, fmtReais, fmtTrimestre } from "./format";
 import {
   nomeExibido,
@@ -169,7 +170,7 @@ export function fraseMetaRn623(
   const resultado = m.atingiu ? "ficou dentro" : "ficou fora";
   const lista = m.listas.length
     ? "A ANS já publicou a lista oficial deste trimestre."
-    : "A ANS publica a lista oficial algumas semanas depois do fim do trimestre.";
+    : `A ANS publica as listas a cada trimestre, ${PRAZO_LISTAS_RN623.texto}.`;
   // the target is computed from the complaints index; only the list comes from the page that fails
   const copia = falha?.ultima_copia ? ` (a cópia mostrada é de ${fmtDate(falha.ultima_copia)})` : "";
   const semPagina = !falha
