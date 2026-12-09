@@ -10,6 +10,8 @@ import {
   frasePortabilidade,
   fraseReclamacoes,
   fraseFalhas,
+  foraDaPagina,
+  linkArquivoAns,
   fraseCopiaPortabilidade,
   falhaDe,
   falhasDaPagina,
@@ -456,6 +458,41 @@ describe("sources the ANS collection keeps failing", () => {
     expect(fraseCopiaPortabilidade(meta([{ ...port, desde: "2026-11-21" }]))).toMatch(/^Desde 21\/11\/2026, /);
     // another source failing does not touch the portability sentence
     expect(fraseCopiaPortabilidade(meta([rn623]))).toMatch(/^Lista copiada/);
+  });
+});
+
+describe("series the ANS stopped updating", () => {
+  it("with fora_itens, each sentence links to its ANS file by name, under a lead that says only the rule", () => {
+    const fora = foraDaPagina(op("005711"));
+    expect(fora?.titulo).toBe(
+      "Ficaram de fora porque o último período no arquivo da ANS fica mais de um mês, ou de um trimestre, atrás do " +
+        "índice de reclamações ou do ressarcimento ao SUS:",
+    );
+    expect(fora?.titulo).not.toMatch(/parou/);
+    expect(fora?.linhas.map((l) => l.link)).toEqual([
+      "Arquivo da ANS: pda-048-taxa_de_resolutividade.csv",
+      "Arquivo da ANS: monit_garantia_atendimento.csv",
+      "Arquivo da ANS: penalidades_aplicadas_a_operadoras.csv",
+    ]);
+    expect(fora?.linhas.every((l) => l.url?.startsWith("https://"))).toBe(true);
+    expect(fora?.linhas[1]?.texto).toContain("o arquivo não traz os de abril a junho e de julho a setembro de 2024");
+  });
+
+  it("without fora_itens, shows the older fora sentences as before, with no link", () => {
+    const fora = foraDaPagina(op("333689"));
+    expect(fora?.titulo).toBe("Ficaram de fora porque a ANS parou de atualizar:");
+    expect(fora?.linhas).toEqual(op("333689").fora.map((texto) => ({ texto, url: null, link: null })));
+  });
+
+  it("leaves the list out when nothing is left out, and a sentence without a URL unlinked", () => {
+    expect(foraDaPagina({ fora: [], fora_itens: null })).toBeNull();
+    expect(foraDaPagina({ fora: ["x"], fora_itens: [] })).toBeNull();
+    const item = { assunto: "penalidades", texto: "Penalidades aplicadas: x.", url: null, ultimo: "2025-03-31" };
+    expect(foraDaPagina({ fora: ["x"], fora_itens: [item] })?.linhas).toEqual([
+      { texto: "Penalidades aplicadas: x.", url: null, link: null },
+    ]);
+    expect(linkArquivoAns("https://dadosabertos.ans.gov.br/FTP/PDA/a%20b.csv")).toBe("Arquivo da ANS: a b.csv");
+    expect(linkArquivoAns("https://dadosabertos.ans.gov.br/FTP/PDA/")).toBe("Página da ANS desses dados");
   });
 });
 

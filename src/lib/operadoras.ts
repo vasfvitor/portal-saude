@@ -99,7 +99,11 @@ export interface Operadora extends ItemIndice {
   portabilidade_vigente: { ro: string; data: string; link: string | null }[];
   eventos: EventoCurto[];
   fontes: Record<string, string>;
+  /** the sentences of `fora_itens`, the older key: the page reads it only when `fora_itens` is absent */
   fora: string[];
+  /** the series the ANS stopped updating, by the rule in ans-feeds' `dados/schema.md`; null on an older build of
+   * the data, which has only `fora` */
+  fora_itens: ForaItem[] | null;
   /** the operator's Atom feed on ans-feeds; its entries link to /plano/<registro>/ */
   feed: string | null;
   /** month of `beneficiarios` ("2026-09"); null on an older build of the data */
@@ -107,6 +111,18 @@ export interface Operadora extends ItemIndice {
   /** clients 12 months before `beneficiarios_em`; null without a row then, or on an older build of the data */
   beneficiarios_ano_antes: number | null;
   meta_rn623: MetaRn623 | null;
+}
+
+/** One series left out of the page (`fora_itens` in ans-feeds' `dados/schema.md`). */
+export interface ForaItem {
+  /** `taxa_de_resolutividade`, `garantia_de_atendimento`, `penalidades`; read as any string, a new one included */
+  assunto: string;
+  /** the sentence to show: the last period in the ANS file, the day of the copy read and the period compared with */
+  texto: string;
+  /** the ANS file of the series; null when ans-feeds published none */
+  url: string | null;
+  /** the last period in the file: `AAAA-MM`, `nTAAAA` or `AAAA-MM-DD`, by series */
+  ultimo: string;
 }
 
 export interface Meta {
@@ -246,11 +262,23 @@ export function parseOperadora(raw: unknown): Operadora {
       ),
     ),
     fora: list(o.fora, `${where} fora`).filter((x): x is string => typeof x === "string"),
+    fora_itens: parseForaItens(o.fora_itens, `${where} fora_itens`),
     feed: feedOrNull(o, "feed", where),
     beneficiarios_em: strOrAbsent(o, "beneficiarios_em", where),
     beneficiarios_ano_antes: numOrAbsent(o, "beneficiarios_ano_antes", where),
     meta_rn623: parseMeta623(o.meta_rn623, `${where} meta_rn623`),
   };
+}
+
+function parseForaItens(raw: unknown, where: string): ForaItem[] | null {
+  if (raw === undefined || raw === null) return null;
+  return list(raw, where).map((x) => {
+    const f = obj(x, where);
+    // the page links to it: an https URL, or empty/null when ans-feeds had no source URL for the copy
+    const url = f.url === "" ? null : strOrNull(f, "url", where);
+    if (url !== null && !/^https:\/\/[^\s"<>]+$/.test(url)) throw new Error(`${where}: bad url ${url}`);
+    return { assunto: str(f, "assunto", where), texto: str(f, "texto", where), url, ultimo: str(f, "ultimo", where) };
+  });
 }
 
 function parseMeta623(raw: unknown, where: string): MetaRn623 | null {

@@ -26,6 +26,7 @@ import {
   falhaDe,
   falhasDaPagina,
   fraseFalhas,
+  foraDaPagina,
   NOMES_FONTE,
   cobertura,
   fraseAnoAnterior,
@@ -86,6 +87,7 @@ const titulo = nomeExibido(op);
 const cancelamento = fraseCancelamento(op);
 const portabilidade = frasePortabilidade(op);
 const ressarcimento = fraseRessarcimento(op.ressarcimento);
+const fora = foraDaPagina(op);
 const sinais = sinaisDeDificuldade(op, dia);
 const local = [op.municipio, op.uf].filter(Boolean).join("/");
 const descricao = [
@@ -306,12 +308,20 @@ const breadcrumb = {
             </li>
           ))}
       </ul>
-      {op.fora.length > 0 && (
+      {fora && (
         <>
-          <p class="muted">Ficaram de fora porque a ANS parou de atualizar:</p>
+          <p class="muted">{fora.titulo}</p>
           <ul class="muted">
-            {op.fora.map((f) => (
-              <li>{f}</li>
+            {fora.linhas.map((f) => (
+              <li>
+                {f.texto}
+                {f.url && (
+                  <>
+                    {" "}
+                    <a href={f.url}>{f.link}</a>
+                  </>
+                )}
+              </li>
             ))}
           </ul>
         </>

@@ -213,6 +213,49 @@ export const NOMES_FONTE: Record<string, string> = {
   rn623: "Listas de metas de reclamação (RN 623)",
 };
 
+/** One line of "Ficaram de fora" in "Fontes": the sentence and, when ans-feeds publishes the series' file, a link
+ * whose text names it. */
+export interface LinhaFora {
+  texto: string;
+  url: string | null;
+  link: string | null;
+}
+
+/** "Ficaram de fora" in "Fontes": with `fora_itens`, each sentence with its ANS file, under a lead that says only
+ * the rule (more than one month or quarter behind the newest of the IGR and the SUS reimbursement index; each sentence
+ * names the period it was compared with); without it, the older `fora` sentences, which say "a ANS não atualiza
+ * desde", under the older lead. Null when nothing is left out. */
+export function foraDaPagina(
+  op: Pick<Operadora, "fora" | "fora_itens">,
+): { titulo: string; linhas: LinhaFora[] } | null {
+  if (op.fora_itens === null)
+    return op.fora.length === 0
+      ? null
+      : {
+          titulo: "Ficaram de fora porque a ANS parou de atualizar:",
+          linhas: op.fora.map((texto) => ({ texto, url: null, link: null })),
+        };
+  if (op.fora_itens.length === 0) return null;
+  return {
+    titulo:
+      "Ficaram de fora porque o último período no arquivo da ANS fica mais de um mês, ou de um trimestre, atrás " +
+      "do índice de reclamações ou do ressarcimento ao SUS:",
+    linhas: op.fora_itens.map((f) => ({ texto: f.texto, url: f.url, link: f.url && linkArquivoAns(f.url) })),
+  };
+}
+
+/** The text of a link to an ANS file: its name, from the URL ("Arquivo da ANS: monit_garantia_atendimento.csv"). */
+export function linkArquivoAns(url: string): string {
+  const ultimo = new URL(url).pathname.split("/").pop() ?? "";
+  let nome = ultimo;
+  try {
+    nome = decodeURIComponent(ultimo);
+  } catch {
+    // a malformed %-escape: the name as the URL spells it
+  }
+  return nome ? `Arquivo da ANS: ${nome}` : "Página da ANS desses dados";
+}
+
 /** The failure of one ANS source by its subject (`fontes` key), or null when it was collected (or meta.json has
  * no list). */
 export const falhaDe = (falhas: Falha[] | null, assunto: string): Falha | null =>

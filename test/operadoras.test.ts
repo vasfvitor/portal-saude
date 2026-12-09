@@ -118,6 +118,29 @@ describe("feed", () => {
     expect(() => parseOperadora({ ...base, meta_rn623: { ...meta, atingiu: "não" } })).toThrow(/atingiu/);
   });
 
+  it("reads fora_itens as optional, with an https URL or none", () => {
+    const base = fixture("dados/operadora/005711.json") as Record<string, unknown>;
+    // only 005711 carries fora_itens; the others are the older build, with `fora` alone
+    const bradesco = parseOperadora(base);
+    expect(bradesco.fora_itens?.map((f) => [f.assunto, f.ultimo])).toEqual([
+      ["taxa_de_resolutividade", "2019-10"],
+      ["garantia_de_atendimento", "4T2024"],
+      ["penalidades", "2025-03-31"],
+    ]);
+    expect(bradesco.fora_itens?.every((f) => f.url?.startsWith("https://dadosabertos.ans.gov.br/"))).toBe(true);
+    expect(bradesco.fora).toEqual(bradesco.fora_itens?.map((f) => f.texto));
+    expect(parseOperadora(fixture("dados/operadora/333689.json")).fora_itens).toBeNull();
+    expect(parseOperadora({ ...base, fora_itens: undefined }).fora_itens).toBeNull();
+    expect(parseOperadora({ ...base, fora_itens: [] }).fora_itens).toEqual([]);
+    const item = { assunto: "penalidades", texto: "Penalidades aplicadas: x.", url: "", ultimo: "2025-03-31" };
+    expect(parseOperadora({ ...base, fora_itens: [item] }).fora_itens?.[0]?.url).toBeNull();
+    expect(() => parseOperadora({ ...base, fora_itens: [{ ...item, url: "http://x.test/a.csv" }] })).toThrow(
+      /fora_itens: bad url/,
+    );
+    expect(() => parseOperadora({ ...base, fora_itens: [{ ...item, texto: "" }] })).toThrow(/fora_itens: no texto/);
+    expect(() => parseOperadora({ ...base, fora_itens: "x" })).toThrow(/fora_itens: not a list/);
+  });
+
   it("entries link to a shortcut that does not depend on the slug", () => {
     expect(atalhoOperadora("005711")).toBe("/plano/005711/");
   });
