@@ -1,5 +1,6 @@
 // Plain pt-BR for the CMED prices. The price is a ceiling set by the government, never a price we quote:
 // the pharmacy may charge less. Every price shown carries its ICMS rate next to it.
+import { CMED_LISTA_NA_PAGINA } from "./config";
 import { fmtDate, fmtMes, fmtMoney, fmtStamp } from "./format";
 import { ESTADOS_POR_NOME, regimeDoEstado, TABELA, type EstadoIcms } from "./icms";
 import { lerApresentacao, marcaInstitucional, type ApresentacaoLida } from "./apresentacao";
@@ -166,9 +167,12 @@ export const REGISTRO_NAO_CONFERIDO =
   "Nesta atualização do site não foi possível conferir na ANVISA se o registro está ativo nem se há medidas sobre este remédio.";
 
 /** Next to the prices: the date of the list shown, said as what it is. The stamp is the date of the ANVISA open-data
- * file, not the CMED's own publication date, and the CMED page may already have a newer list. */
-export const listaCmed = (stamp: string): string =>
-  `Preços da lista da CMED no arquivo de dados abertos da ANVISA de ${fmtStamp(stamp)}.`;
+ * file, not the CMED's own publication date; when the CMED page is known to have a newer list, that is said too. */
+export const listaCmed = (stamp: string): string => {
+  const mostrada = `Preços da lista da CMED no arquivo de dados abertos da ANVISA de ${fmtStamp(stamp)}.`;
+  if (stamp >= CMED_LISTA_NA_PAGINA) return mostrada;
+  return `${mostrada} A página de preços da CMED já tem uma lista de ${fmtStamp(CMED_LISTA_NA_PAGINA)}, que ainda não está neste site.`;
+};
 
 /** Above the price table of a product exempt from ICMS in every presentation: one ceiling for the whole country. */
 export const ISENTO_DE_ICMS = "Isento de ICMS: o teto é o mesmo em todos os estados.";

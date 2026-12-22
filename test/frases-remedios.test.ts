@@ -196,8 +196,15 @@ describe("price per unit", () => {
 
 describe("date of the CMED list", () => {
   it("is the date of the ANVISA open-data file, said as such, with no promise of when the next list comes", () => {
-    expect(listaCmed("20261009")).toBe("Preços da lista da CMED no arquivo de dados abertos da ANVISA de 09/10/2026.");
+    expect(listaCmed("20990109")).toBe("Preços da lista da CMED no arquivo de dados abertos da ANVISA de 09/01/2099.");
     expect(listaCmed("20261009")).not.toMatch(/publicad|dia depois|todo dia|por mês/);
+  });
+
+  it("says that the CMED page has a newer list only while the one shown is older", () => {
+    expect(listaCmed("20261009")).toBe(
+      "Preços da lista da CMED no arquivo de dados abertos da ANVISA de 09/10/2026. A página de preços da CMED já tem uma lista de 09/12/2026, que ainda não está neste site.",
+    );
+    expect(listaCmed("20261209")).not.toContain("ainda não está neste site");
   });
 });
 
